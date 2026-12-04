@@ -65,6 +65,14 @@ const orderColumn = validateOrderBy[normalizedOrderBy];
 orderBy: orderDirection === "asc" ? asc(orderColumn) : desc(orderColumn),
 ```
 
+### One query at a time on a transaction client
+
+A `db.transaction(async (tx) => ...)` runs on one pooled connection. Await each query on `tx` in
+turn — never `Promise.all` over a transaction client. pg serialises them on that connection anyway,
+so parallelism buys nothing, and an error in one parallel branch leaves the others running against
+a transaction that is already aborting. The parallel count + page query below is for the pool
+client only: when a `tx` is passed, run them one after the other.
+
 ## findAll / pagination
 
 `findAll(queryParam: DatatableType, tx?)` returns `Promise<PaginationResponse<XList>>`. Run the page query and the count in parallel, then return `{ data, meta }`:

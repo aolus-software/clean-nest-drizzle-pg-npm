@@ -48,6 +48,13 @@ The mailer itself is configured with `retry: false`. `@nestjs-modules/mailer` v4
 failures on its own by default; with the queue retrying too, each failed job would multiply its
 send attempts. BullMQ is the single retry layer.
 
+## Don't let timing reveal an account
+
+An unauthenticated flow that answers the same way for known and unknown addresses
+(`forgot-password`, `resend-verification-email`, `register`) must also take about the same time.
+Enqueuing costs one Redis round trip, which is small; never switch such a flow to `sendEmailSync`
+or await anything slow (an SMTP round trip, an external call) only on the known-address branch.
+
 ## Templates
 
 `template` is a path (without extension) under the Handlebars templates directory, e.g. `"auth/verify-email"`, `"auth/forgot-password"`. `MailService` automatically injects `appName` and `frontendUrl` into every template context and prefixes the subject with the app name (and `[ENV]` outside production) — do not duplicate those.

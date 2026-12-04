@@ -45,7 +45,11 @@ After adding a table or relation, register **both** in the `schema` object in `l
 
 ## Migrations
 
-Schema is the source of truth. After any change run `make db-migrate-dev` (drizzle-kit generate + migrate). Never hand-edit generated migration files under `libs/repositories/src/migrations/`.
+Schema is the source of truth. After any change run `make db-migrate-dev` (drizzle-kit generate + migrate). Never hand-edit generated migration files under `libs/repositories/src/migrations/`. SQL Drizzle cannot
+express (CHECK constraints, triggers, grants) goes in a custom migration from
+`npx drizzle-kit generate --custom --name <name>`, never appended to one that is already applied.
+A new time column the database compares with `now()` (expiry, scheduling) is
+`timestamp({ withTimezone: true })`, so the comparison holds whatever the session time zone.
 
 ## Seeding
 
