@@ -1,0 +1,7 @@
+npm install
+npm run format
+npm run lint:fix
+npx drizzle-kit generate
+npx drizzle-kit migrate
+npx tsc --noEmit
+npm run build

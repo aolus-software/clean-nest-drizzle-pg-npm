@@ -1,0 +1,6 @@
+{
+	"name": "@esbuild-kit/esm-loader",
+	"version": "2.6.5",
+	"description": "Local stand-in: drizzle-kit 0.31 declares this dependency but never loads it (the package is deprecated and pulls a vulnerable esbuild).",
+	"main": "index.js"
+}
