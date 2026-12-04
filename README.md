@@ -87,8 +87,8 @@ import will not resolve.
 1. **Clone the repository**
 
    ```bash
-   git clone https://github.com/aolus-software/clean-nest-drizzle-pg.git
-   cd clean-nest-drizzle-pg
+   git clone https://github.com/aolus-software/clean-nest-drizzle-pg-npm.git
+   cd clean-nest-drizzle-pg-npm
    ```
 
 2. **Install dependencies**

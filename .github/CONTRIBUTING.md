@@ -21,8 +21,8 @@ time on it.
 ## Local setup
 
 ```bash
-git clone https://github.com/aolus-software/clean-nest-drizzle-pg.git
-cd clean-nest-drizzle-pg
+git clone https://github.com/aolus-software/clean-nest-drizzle-pg-npm.git
+cd clean-nest-drizzle-pg-npm
 npm install
 cp .env.example .env          # then fill in secrets
 docker-compose up -d          # Postgres 17 + Redis 8
