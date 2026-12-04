@@ -20,7 +20,7 @@ help:
 	@echo "  make dev             - Start the development server"
 	@echo "  make start           - Start the project"
 	@echo "  make typecheck       - Run type checks"
-	@echo "  make build           - Build the project"
+	@echo "  make build           - Validate .env (env:check), then build the project"
 	@echo "  make lint            - Lint the project"
 	@echo "  make format          - Format the project"
 	@echo "  make test            - Run tests"
@@ -32,7 +32,8 @@ help:
 	@echo "  make db-push         - Push the schema straight to the database (dev only)"
 	@echo "  make db-studio       - Start drizzle-kit Studio"
 	@echo "  make db-seed         - Seed permissions, roles, and baseline users (re-runnable)"
-	@echo "  make deploy-prep     - Prepare the project for deployment (install, migrate, build)"
+	@echo "  make env-check       - Validate .env against the envalid schema (ENV=production for prod rules)"
+	@echo "  make deploy-prep     - Prepare the project for deployment (install, env check, migrate, build)"
 	@echo "  make deploy-dev      - Deploy + (re)start pm2 app $(PM2_APP_PREFIX)-dev"
 	@echo "  make deploy-staging  - Deploy + (re)start pm2 app $(PM2_APP_PREFIX)-staging"
 	@echo "  make deploy-production - Deploy + (re)start pm2 app $(PM2_APP_PREFIX)-production"
@@ -61,6 +62,7 @@ typecheck:
 # ===========================
 build:
 	@echo "Building the project..."
+	npm run env:check
 	npm run build
 
 # ===========================
@@ -125,11 +127,22 @@ db-seed:
 	npm run seed
 
 # ===========================
+# Environment
+# ===========================
+# Validates .env with the app's own envalid schema. ENV overrides NODE_ENV so
+# the production-only rules (no change-me secrets, no wildcard CORS) can be
+# checked before a production deploy: make env-check ENV=production
+env-check:
+	@echo "Validating environment..."
+	$(if $(ENV),NODE_ENV=$(ENV) )npm run env:check
+
+# ===========================
 # Deployment
 # ===========================
 deploy-prep:
 	@echo "Preparing for deployment..."
 	npm ci
+	npm run env:check
 	npx drizzle-kit migrate
 	npm run build
 
@@ -146,6 +159,7 @@ define pm2_deploy
 	@echo "==> Deploying $(PM2_APP_PREFIX)-$(1)"
 	$(MAKE) check-pm2
 	npm ci
+	NODE_ENV=$(1) npm run env:check
 	npx drizzle-kit migrate
 	npm run build
 	@mkdir -p logs
@@ -199,6 +213,6 @@ pm2-stop-production: check-pm2
 .PHONY: \
 	help dev start typecheck build lint format test test-watch \
 	db-generate db-check db-migrate db-migrate-dev db-push db-studio db-seed \
-	deploy-prep check-pm2 deploy-dev deploy-staging deploy-production \
+	env-check deploy-prep check-pm2 deploy-dev deploy-staging deploy-production \
 	pm2-status pm2-logs-dev pm2-logs-staging pm2-logs-production \
 	pm2-stop-dev pm2-stop-staging pm2-stop-production

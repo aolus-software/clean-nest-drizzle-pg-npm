@@ -101,6 +101,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Same envalid schema the app runs at boot; fails before any migration.
+      - name: Validate environment
+        run: npm run env:check
+
       # drizzle-kit generate writes NEW migration files, so the check must look at
       # untracked paths too -- `git diff` alone would not see them.
       - name: Verify migrations match the schema
